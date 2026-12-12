@@ -1,0 +1,83 @@
+<view class="page">
+  <view class="tracker-card">
+    <view class="t-head">
+      <view>
+        <text class="t-badge">LIVE GPS • ЭСКРОУ BCC</text>
+        <text class="t-car">{{order.carTitle}}</text>
+      </view>
+      <view class="t-status">
+        <text class="t-status-text">{{currentPoint.badge}}</text>
+      </view>
+    </view>
+
+    <!-- ЛИНИЯ С МИНИ-АВТОМОБИЛЕМ ПО ТОЧКАМ -->
+    <view class="track-stage">
+      <!-- Движущийся автомобиль -->
+      <view class="car-marker" style="left: {{carPercent}}%;">
+        <view class="mini-auto">
+          <view class="ma-cabin"></view>
+          <view class="ma-body"></view>
+        </view>
+        <view class="point-callout">
+          <text class="point-callout-text">{{currentPoint.name}}</text>
+        </view>
+      </view>
+
+      <!-- Полоса прогресса -->
+      <view class="track-rail">
+        <view class="track-fill" style="width: {{carPercent}}%;"></view>
+      </view>
+
+      <!-- Точки маршрута: США -> Грузия -> Чёрное море -> Каспий -->
+      <view class="stops-row">
+        <view
+          class="stop-col {{index <= stepIndex ? 'done' : ''}}"
+          a:for="{{points}}"
+          a:key="id"
+          onTap="onPickStep"
+          data-idx="{{index}}"
+        >
+          <view class="stop-dot {{index === stepIndex ? 'now' : ''}}"></view>
+          <text class="stop-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="track-controls">
+      <text class="track-hint">Нажмите на любую точку на карте маршрута</text>
+      <view class="next-btn" onTap="onNextStep">
+        <text class="next-btn-text">Следующий этап ›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- БЛОК «ДАННЫЕ» -->
+  <view class="data-card">
+    <text class="data-heading">Данные перевозки и эскроу</text>
+
+    <view class="d-row">
+      <text class="d-key">Локация сейчас</text>
+      <text class="d-val green">{{currentPoint.name}} · {{currentPoint.detail}}</text>
+    </view>
+    <view class="d-row">
+      <text class="d-key">Оплата</text>
+      <text class="d-val">{{order.payType}}</text>
+    </view>
+    <view class="d-row">
+      <text class="d-key">Сумма сделки</text>
+      <text class="d-val">{{order.priceText}}</text>
+    </view>
+    <view class="d-row">
+      <text class="d-key">Контейнер</text>
+      <text class="d-val">MSKU-8492014</text>
+    </view>
+    <view class="d-row">
+      <text class="d-key">До выдачи в РК</text>
+      <text class="d-val">{{currentPoint.eta}}</text>
+    </view>
+
+    <view class="garage-add-btn" onTap="onAddArrivedToGarage">
+      <text class="garage-add-text">+ Добавить этот авто в Мой гараж</text>
+    </view>
+  </view>
+</view>

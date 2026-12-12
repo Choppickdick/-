@@ -1,0 +1,32 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/car3d/car3d",
+    "pages/catalog/catalog",
+    "pages/tracker/tracker",
+    "pages/insurance/insurance"
+  ],
+  "window": {
+    "defaultTitle": "BCC Auto",
+    "titleBarColor": "#ffffff"
+  },
+  "tabBar": {
+    "textColor": "#667085",
+    "selectedColor": "#16a34a",
+    "backgroundColor": "#ffffff",
+    "items": [
+      {
+        "pagePath": "pages/index/index",
+        "name": "Главная"
+      },
+      {
+        "pagePath": "pages/catalog/catalog",
+        "name": "Каталог"
+      },
+      {
+        "pagePath": "pages/tracker/tracker",
+        "name": "Трекер"
+      }
+    ]
+  }
+}

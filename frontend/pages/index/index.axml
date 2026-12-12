@@ -1,0 +1,224 @@
+<view class="page">
+  <!-- Верхняя шапка -->
+  <view class="header">
+    <view>
+      <text class="header-title">BCC Auto</text>
+      <text class="header-sub">Мой гараж, покупка и сервисы</text>
+    </view>
+    <view class="bonus-badge" onTap="onToggleBonusToast">
+      <text class="bonus-label">Бонусы BCC</text>
+      <text class="bonus-val">{{bonusBalance}} ₸</text>
+    </view>
+  </view>
+
+  <!-- Уведомление / результат проверки -->
+  <view class="notice-bar" a:if="{{noticeText}}">
+    <text class="notice-text">{{noticeText}}</text>
+    <text class="notice-close" onTap="onCloseNotice">✕</text>
+  </view>
+
+  <!-- СОСТОЯНИЕ 1: ГАРАЖ ПУСТОЙ -->
+  <view class="garage-card" a:if="{{!hasCars}}">
+    <view class="garage-top-row">
+      <text class="badge-dark">МОЙ ГАРАЖ</text>
+      <text class="hint-light">База авто РК</text>
+    </view>
+
+    <view class="empty-add-box" onTap="onOpenAddModal">
+      <view class="plus-circle">
+        <text class="plus-char">+</text>
+      </view>
+      <view class="empty-texts">
+        <text class="empty-title">Добавить автомобиль</text>
+        <text class="empty-desc">Введите марку с автоподсказкой или купите новый авто в кредит / лизинг</text>
+      </view>
+    </view>
+
+    <view class="empty-actions">
+      <view class="btn-glass" onTap="onOpenAddModal">
+        <text class="btn-glass-text">+ Добавить свой авто</text>
+      </view>
+      <view class="btn-green" onTap="goCatalogAll">
+        <text class="btn-green-text">Выбрать новый авто</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- СОСТОЯНИЕ 2: В ГАРАЖЕ ЕСТЬ АВТОМОБИЛИ -->
+  <view class="garage-card" a:if="{{hasCars}}">
+    <!-- Переключатель машин + кнопки «Удалить» и «+ Добавить» рядом -->
+    <view class="garage-controls">
+      <scroll-view scroll-x class="car-tabs-scroll">
+        <view
+          class="car-tab {{index === activeCarIndex ? 'active' : ''}}"
+          a:for="{{cars}}"
+          a:key="id"
+          onTap="onSelectCar"
+          data-idx="{{index}}"
+        >
+          <text class="car-tab-text">{{item.shortName}}</text>
+        </view>
+      </scroll-view>
+
+      <view class="garage-edit-btns">
+        <view class="mini-ctrl-btn danger" onTap="onDeleteCar">
+          <text class="mini-ctrl-text">Удалить</text>
+        </view>
+        <view class="mini-ctrl-btn add" onTap="onOpenAddModal">
+          <text class="mini-ctrl-text">+ Добавить</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Информация об авто + 3D-модель справа -->
+    <view class="car-hero">
+      <view class="car-hero-left">
+        <view class="kz-plate">
+          <text class="kz-plate-num">{{activeCar.plate}}</text>
+          <text class="kz-plate-reg">{{activeCar.region}}</text>
+        </view>
+        <text class="car-hero-title">{{activeCar.model}}</text>
+        <text class="car-hero-meta">{{activeCar.year}} г. · {{activeCar.engine}} · {{activeCar.mileage}} км</text>
+      </view>
+
+      <!-- Интерактивная 3D-модель автомобиля -->
+      <view class="model-3d-box" onTap="goCar3DModel">
+        <view class="stage-3d">
+          <view class="car-3d-shadow"></view>
+          <view class="car-3d-mesh">
+            <view class="mesh-cabin"></view>
+            <view class="mesh-glass"></view>
+            <view class="mesh-body"></view>
+            <view class="mesh-light-front"></view>
+            <view class="mesh-wheel front"></view>
+            <view class="mesh-wheel rear"></view>
+          </view>
+        </view>
+        <text class="model-3d-cta">3D-модель ›</text>
+      </view>
+    </view>
+
+    <!-- Три рабочие мини-кнопки внутри автомобиля -->
+    <view class="inside-grid">
+      <view class="inside-tile" onTap="goCar3DTo">
+        <text class="inside-title">Тех (ТО)</text>
+        <text class="inside-sub ok">Через 3 200 км</text>
+      </view>
+      <view class="inside-tile" onTap="onCheckFines">
+        <text class="inside-title">Штрафы</text>
+        <text class="inside-sub ok">0 ₸ · Нет</text>
+      </view>
+      <view class="inside-tile" onTap="goCar3DParts">
+        <text class="inside-title">Запчасти</text>
+        <text class="inside-sub">По VIN авто</text>
+      </view>
+    </view>
+
+    <!-- Нижняя строка карточки гаража -->
+    <view class="garage-bottom">
+      <text class="bottom-link {{activeCar.hasInsurance ? '' : 'inactive'}}" onTap="goInsurance">
+        Полис ОГПО: {{activeCar.hasInsurance ? 'активен' : 'не активен'}} ›
+      </text>
+      <text class="bottom-link accent" onTap="goTracker">Трекер заказа ›</text>
+    </view>
+  </view>
+
+  <!-- ТРИ ОСНОВНЫЕ ПАНЕЛИ-КНОПКИ ПОД ГАРАЖОМ -->
+  <view class="main-panels">
+    <view class="panel-card" onTap="goCatalogAll">
+      <view class="panel-info">
+        <view class="tag-pill">
+          <text class="tag-pill-text">США · КОРЕЯ · В НАЛИЧИИ РК</text>
+        </view>
+        <text class="panel-title">Купить авто</text>
+        <text class="panel-desc">Выбор по фильтрам, оплата со счёта BCC или в автокредит + GPS-трекер</text>
+      </view>
+      <text class="panel-chevron">›</text>
+    </view>
+
+    <view class="panel-card" onTap="goInsurance">
+      <view class="panel-info">
+        <view class="tag-pill neutral">
+          <text class="tag-pill-text neutral">ОГПО И КАСКО ОНЛАЙН</text>
+        </view>
+        <text class="panel-title">Страховка</text>
+        <text class="panel-desc">Расчёт за 30 секунд · Оплата бонусами BCC и кэшбэк 15%</text>
+      </view>
+      <text class="panel-chevron">›</text>
+    </view>
+
+    <view class="panel-card highlight" onTap="goCatalogLeasing">
+      <view class="panel-info">
+        <view class="tag-pill">
+          <text class="tag-pill-text">ПЛАТЁЖ НИЖЕ ДО 30% + БОНУСЫ</text>
+        </view>
+        <text class="panel-title">Автолизинг и рассрочка BCC</text>
+        <text class="panel-desc">Выгоднее стандартного кредита без скрытых комиссий</text>
+      </view>
+      <text class="panel-chevron">›</text>
+    </view>
+  </view>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДОБАВЛЕНИЕ АВТО -->
+  <view class="modal-overlay" a:if="{{showModal}}" onTap="onCloseModal">
+    <view class="modal-box" catchTap="onNoop">
+      <view class="modal-top">
+        <text class="modal-heading">Добавить новый авто</text>
+        <text class="modal-x" onTap="onCloseModal">✕</text>
+      </view>
+
+      <!-- Быстрый выбор популярных марок в 1 тап -->
+      <text class="label">Быстрый выбор или введите ниже:</text>
+      <scroll-view scroll-x class="quick-brands">
+        <view
+          class="brand-chip"
+          a:for="{{quickPresets}}"
+          a:key="id"
+          onTap="onPickPreset"
+          data-item="{{item}}"
+        >
+          <text class="brand-chip-text">{{item.name}}</text>
+        </view>
+      </scroll-view>
+
+      <!-- Выпадающие подсказки -->
+      <view class="autocomplete-list" a:if="{{suggestions.length > 0}}">
+        <view
+          class="ac-item"
+          a:for="{{suggestions}}"
+          a:key="id"
+          onTap="onPickPreset"
+          data-item="{{item}}"
+        >
+          <text class="ac-name">{{item.name}}</text>
+          <text class="ac-meta">{{item.year}} г. · {{item.engine}}</text>
+        </view>
+      </view>
+
+      <text class="label">Марка и модель</text>
+      <input
+        class="input"
+        placeholder="Например: Toyota Camry 70"
+        value="{{formModel}}"
+        onInput="onInputModel"
+      />
+
+      <text class="label">Гос. номер РК</text>
+      <input
+        class="input"
+        placeholder="Например: 777 ABC 02"
+        value="{{formPlate}}"
+        onInput="onInputPlate"
+      />
+
+      <view class="modal-actions">
+        <view class="btn-cancel" onTap="onCloseModal">
+          <text class="btn-cancel-text">Отмена</text>
+        </view>
+        <view class="btn-save" onTap="onSaveCar">
+          <text class="btn-save-text">Сохранить авто</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

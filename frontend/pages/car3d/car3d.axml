@@ -1,0 +1,90 @@
+<view class="page">
+  <view class="top-tabs">
+    <view class="tab {{activeTab === '3d' ? 'active' : ''}}" onTap="onSwitchTab" data-tab="3d">3D-модель</view>
+    <view class="tab {{activeTab === 'to' ? 'active' : ''}}" onTap="onSwitchTab" data-tab="to">Тех (ТО)</view>
+    <view class="tab {{activeTab === 'parts' ? 'active' : ''}}" onTap="onSwitchTab" data-tab="parts">Запчасти</view>
+  </view>
+
+  <view class="stage-card">
+    <view class="stage-head">
+      <text class="car-title">{{carTitle}}</text>
+    </view>
+
+    <view class="webview-wrap">
+      <web-view
+        src="{{viewerUrl}}"
+        onMessage="onViewerMessage"
+      />
+    </view>
+  </view>
+
+  <!-- Вкладка 1: Узел 3D-модели и условные детали -->
+  <view class="card" a:if="{{activeTab === '3d'}}">
+    <view class="card-head">
+      <text class="card-title">{{activePart.title}}</text>
+      <text class="count-badge">{{activePart.items.length}} поз.</text>
+    </view>
+
+    <view class="parts-table">
+      <view class="tbl-row tbl-header">
+        <text class="col-name">Деталь / Артикул</text>
+        <text class="col-price">Стоимость</text>
+      </view>
+
+      <view class="tbl-row" a:for="{{activePart.items}}" a:key="sku">
+        <view class="col-name">
+          <text class="item-title">{{item.name}}</text>
+          <text class="item-sku">{{item.sku}}</text>
+        </view>
+        <text class="col-price">{{item.priceText}}</text>
+      </view>
+
+      <view class="tbl-row tbl-footer">
+        <text class="total-label">Сумма по списку:</text>
+        <text class="total-val">{{activePart.totalText}}</text>
+      </view>
+    </view>
+
+    <button class="primary-btn" onTap="onBookNode">{{activePart.cta}}</button>
+  </view>
+
+  <!-- Вкладка 2: Тех (ТО) -->
+  <view class="card" a:if="{{activeTab === 'to'}}">
+    <text class="card-title">Регламентное ТО (скидка BCC 10%)</text>
+    <view class="check-row" a:for="{{toList}}" a:key="id" onTap="onToggleToItem" data-idx="{{index}}">
+      <view class="checkbox {{item.checked ? 'checked' : ''}}">{{item.checked ? '✓' : ''}}</view>
+      <view class="check-info">
+        <text class="check-name">{{item.name}}</text>
+        <text class="check-note">{{item.note}}</text>
+      </view>
+      <text class="check-price">{{item.priceText}}</text>
+    </view>
+    <view class="sum-line">
+      <text>Итого со скидкой 10%:</text>
+      <text class="sum-val">{{toTotalText}} ₸</text>
+    </view>
+    <button class="primary-btn" onTap="onConfirmTo">Подтвердить запись на ТО</button>
+  </view>
+
+  <!-- Вкладка 3: Запчасти -->
+  <view class="card" a:if="{{activeTab === 'parts'}}">
+    <text class="card-title">Каталог запчастей</text>
+    <view class="check-row" a:for="{{partsList}}" a:key="id" onTap="onTogglePart" data-idx="{{index}}">
+      <view class="checkbox {{item.checked ? 'checked' : ''}}">{{item.checked ? '✓' : ''}}</view>
+      <view class="check-info">
+        <text class="check-name">{{item.name}}</text>
+        <text class="check-note">{{item.sku}}</text>
+      </view>
+      <text class="check-price">{{item.priceText}}</text>
+    </view>
+    <view class="sum-line">
+      <text>Выбрано на сумму:</text>
+      <text class="sum-val">{{partsTotalText}} ₸</text>
+    </view>
+    <button class="primary-btn" onTap="onOrderParts">Заказать в рассрочку BCC 0-0-12</button>
+  </view>
+
+  <view class="toast-box" a:if="{{resultMessage}}">{{resultMessage}}</view>
+  <view class="back-btn" onTap="onGoBack">‹ Назад</view>
+</view>
+<web-view src="{{viewerUrl}}" onMessage="onViewerMessage" />

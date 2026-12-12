@@ -1,0 +1,96 @@
+<view class="page">
+  <!-- Фильтры по тегам -->
+  <scroll-view scroll-x class="filter-scroll">
+    <view class="chip {{activeTag === 'all' ? 'active' : ''}}" onTap="onFilter" data-tag="all">
+      <text class="chip-text">Все авто</text>
+    </view>
+    <view class="chip {{activeTag === 'usa' ? 'active' : ''}}" onTap="onFilter" data-tag="usa">
+      <text class="chip-text">Из США и Кореи</text>
+    </view>
+    <view class="chip {{activeTag === 'stock' ? 'active' : ''}}" onTap="onFilter" data-tag="stock">
+      <text class="chip-text">В наличии РК</text>
+    </view>
+    <view class="chip {{activeTag === 'leasing' ? 'active' : ''}}" onTap="onFilter" data-tag="leasing">
+      <text class="chip-text">Лизинг 0%</text>
+    </view>
+  </scroll-view>
+
+  <!-- Лист автомобилей -->
+  <view class="cars-list">
+    <view class="car-card" a:for="{{visibleCars}}" a:key="id">
+      <view class="car-top">
+        <view class="badge">
+          <text class="badge-text">{{item.badge}}</text>
+        </view>
+        <text class="route-label">{{item.route}}</text>
+      </view>
+
+      <text class="car-name">{{item.title}}</text>
+      <text class="car-specs">{{item.specs}}</text>
+
+      <view class="price-box">
+        <view>
+          <text class="p-label">Цена со счёта BCC</text>
+          <text class="p-val">{{item.priceText}}</text>
+        </view>
+        <view class="right-align">
+          <text class="p-label">Лизинг / Автокредит</text>
+          <text class="p-val green">от {{item.monthlyText}}/мес</text>
+        </view>
+      </view>
+
+      <view class="btn-row">
+        <view class="btn-secondary" onTap="onOpenPayModal" data-car="{{item}}" data-id="{{item.id}}" data-pay="account">
+          <text class="btn-sec-text">Со счёта BCC</text>
+        </view>
+        <view class="btn-primary" onTap="onOpenPayModal" data-car="{{item}}" data-id="{{item.id}}" data-pay="credit">
+          <text class="btn-pri-text">Автокредит / Лизинг</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Модальное окно выбора оплаты и перехода на Трекер -->
+  <view class="mask" a:if="{{showPayModal}}" onTap="onClosePayModal">
+    <view class="sheet" catchTap="onNoop">
+      <view class="sheet-head">
+        <text class="sheet-title">{{selectedCar.title}}</text>
+        <text class="sheet-close" onTap="onClosePayModal">✕</text>
+      </view>
+
+      <view class="pay-switch">
+        <view class="ps-tab {{payType === 'account' ? 'active' : ''}}" onTap="onSetPayType" data-pay="account">
+          <text class="ps-text">Со счёта BCC</text>
+        </view>
+        <view class="ps-tab {{payType === 'credit' ? 'active' : ''}}" onTap="onSetPayType" data-pay="credit">
+          <text class="ps-text">Автокредит / Лизинг</text>
+        </view>
+      </view>
+
+      <view class="calc-card" a:if="{{payType === 'account'}}">
+        <text class="calc-sub">Безопасная эскроу-оплата · Кэшбэк 3% бонусами BCC</text>
+        <text class="calc-big">{{selectedCar.priceText}}</text>
+      </view>
+
+      <view class="calc-card" a:if="{{payType === 'credit'}}">
+        <text class="calc-sub">Первоначальный взнос 15% · Ставка от 4% годовых</text>
+        <text class="calc-big">{{calculatedMonthly}} ₸ / мес</text>
+        <view class="term-row">
+          <view class="term-btn {{termMonths === 36 ? 'active' : ''}}" onTap="onSetTerm" data-m="36">
+            <text class="term-text">36 мес</text>
+          </view>
+          <view class="term-btn {{termMonths === 48 ? 'active' : ''}}" onTap="onSetTerm" data-m="48">
+            <text class="term-text">48 мес</text>
+          </view>
+          <view class="term-btn {{termMonths === 60 ? 'active' : ''}}" onTap="onSetTerm" data-m="60">
+            <text class="term-text">60 мес</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="confirm-btn" onTap="onConfirmPurchase">
+        <text class="confirm-btn-text">Оформить и открыть трекер доставки ›</text>
+      </view>
+    </view>
+  </view>
+</view>

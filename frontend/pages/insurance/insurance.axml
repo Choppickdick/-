@@ -1,0 +1,59 @@
+<view class="page">
+  <view class="card">
+    <text class="title">Оформление страховки</text>
+    <text class="sub">Автомобиль: {{carName}} · База ЕСБД РК</text>
+
+    <view class="plan-grid">
+      <view class="plan {{plan === 'ogpo' ? 'active' : ''}}" onTap="onPickPlan" data-plan="ogpo">
+        <text class="plan-name">ОГПО ВТС</text>
+        <text class="plan-desc">Обязательный полис</text>
+        <text class="plan-price">18 400 ₸</text>
+      </view>
+      <view class="plan {{plan === 'kasko' ? 'active' : ''}}" onTap="onPickPlan" data-plan="kasko">
+        <text class="plan-name">КАСКО Полный</text>
+        <text class="plan-desc">ДТП, угон, град, сколы</text>
+        <text class="plan-price">145 000 ₸</text>
+      </view>
+    </view>
+
+    <text class="label">Стаж вождения (влияет на коэффициент)</text>
+    <view class="exp-row">
+      <view class="exp-btn {{exp === 'low' ? 'active' : ''}}" onTap="onPickExp" data-exp="low">
+        <text class="exp-text">До 2 лет</text>
+      </view>
+      <view class="exp-btn {{exp === 'mid' ? 'active' : ''}}" onTap="onPickExp" data-exp="mid">
+        <text class="exp-text">2–5 лет</text>
+      </view>
+      <view class="exp-btn {{exp === 'high' ? 'active' : ''}}" onTap="onPickExp" data-exp="high">
+        <text class="exp-text">Более 5 лет</text>
+      </view>
+    </view>
+
+    <view class="bonus-row" onTap="onToggleBonus">
+      <view>
+        <text class="b-title">Списать бонусы BCC (12 450 ₸)</text>
+        <text class="b-sub">Моментальная скидка при оплате картой</text>
+      </view>
+      <view class="pill {{useBonus ? 'on' : ''}}">
+        <text class="pill-text">{{useBonus ? 'ВКЛ' : 'ВЫКЛ'}}</text>
+      </view>
+    </view>
+
+    <view class="sum-row">
+      <text class="sum-label">К оплате со счёта BCC</text>
+      <text class="sum-val">{{finalPriceText}} ₸</text>
+    </view>
+
+    <view class="pay-btn" onTap="onPayPolicy">
+      <text class="pay-btn-text">Оплатить и выпустить полис</text>
+    </view>
+  </view>
+
+  <view class="done-card" a:if="{{issued}}">
+    <text class="done-title">Полис № KZ-88492014 выпущен</text>
+    <text class="done-desc">Полис активен и привязан к {{carName}} в вашем гараже.</text>
+    <view class="back-garage-btn" onTap="onBackHome">
+      <text class="back-garage-text">Вернуться в Мой гараж</text>
+    </view>
+  </view>
+</view>
